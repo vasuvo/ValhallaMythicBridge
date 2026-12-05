@@ -1,0 +1,8 @@
+name: ValhallaMythicBridge
+version: "${version}"
+main: io.vasuvo.valhallamythicbridge.ValhallaMythicBridgePlugin
+api-version: "26.3"
+depend: [MythicMobs, ValhallaMMO]
+description: Gives naturally spawned MythicMobs mobs ValhallaMMO's area difficulty level (works around a broken ValhallaMMO hook).
+authors: [vasuvo]
+website: https://github.com/vasuvo/ValhallaMythicBridge

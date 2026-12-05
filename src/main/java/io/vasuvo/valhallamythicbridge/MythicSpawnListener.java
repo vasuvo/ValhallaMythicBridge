@@ -1,0 +1,81 @@
+package io.vasuvo.valhallamythicbridge;
+
+import io.lumine.mythic.api.mobs.entities.SpawnReason;
+import io.lumine.mythic.bukkit.events.MythicMobSpawnEvent;
+import io.lumine.mythic.core.mobs.ActiveMob;
+import java.util.OptionalInt;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.logging.Logger;
+import org.bukkit.Location;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.plugin.Plugin;
+
+/**
+ * Levels naturally spawned MythicMobs mobs to ValhallaMMO's area difficulty.
+ *
+ * <p>Two MythicMobs 5.14 details shape this:
+ * <ul>
+ *   <li>{@link SpawnReason} is a class without {@code equals()}, and random spawns create a fresh
+ *       instance, so the reason is compared through {@link SpawnReason#getBukkitReason()}.</li>
+ *   <li>{@link MythicMobSpawnEvent#setMobLevel} is ignored: MythicMobs applies its own level right
+ *       after the event. So the level is set on the {@link ActiveMob} one tick later, which also
+ *       re-applies the mob's level scaling.</li>
+ * </ul>
+ */
+final class MythicSpawnListener implements Listener {
+
+    private final Plugin plugin;
+    private final ValhallaAreaLevel areaLevel;
+    private final LevelPolicy policy;
+    private final Logger log;
+    private int assignmentsLeftToLog;
+    private boolean lookupFailureLogged;
+
+    MythicSpawnListener(Plugin plugin, ValhallaAreaLevel areaLevel, LevelPolicy policy, int logFirst) {
+        this.plugin = plugin;
+        this.areaLevel = areaLevel;
+        this.policy = policy;
+        this.log = plugin.getLogger();
+        this.assignmentsLeftToLog = Math.max(0, logFirst);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onMythicMobSpawn(MythicMobSpawnEvent event) {
+        SpawnReason reason = event.getSpawnReason();
+        boolean natural = reason != null && reason.getBukkitReason() == CreatureSpawnEvent.SpawnReason.NATURAL;
+        if (!policy.appliesTo(natural, event.getMobType().getFaction())) return;
+
+        ActiveMob mob = event.getMob();
+        Location location = event.getLocation().clone();
+        plugin.getServer().getScheduler().runTask(plugin, () -> apply(mob, location));
+    }
+
+    private void apply(ActiveMob mob, Location location) {
+        if (mob.isDead()) return;
+        double area;
+        try {
+            area = areaLevel.at(location);
+        } catch (RuntimeException e) {
+            // Only the first failure is logged, so a broken ValhallaMMO formula can't flood the log.
+            if (!lookupFailureLogged) {
+                lookupFailureLogged = true;
+                log.warning("ValhallaMMO area level lookup failed; mob keeps its MythicMobs level. Further failures not logged. " + e);
+            }
+            return;
+        }
+        OptionalInt level = policy.levelFor(area, bound -> ThreadLocalRandom.current().nextInt(bound));
+        if (level.isEmpty()) return;
+
+        mob.setLevel(level.getAsInt());
+        if (assignmentsLeftToLog > 0) {
+            assignmentsLeftToLog--;
+            log.info(String.format("%s at %s %d,%d,%d: area level %.1f -> Lv.%d%s",
+                    mob.getType().getInternalName(), location.getWorld().getName(),
+                    location.getBlockX(), location.getBlockY(), location.getBlockZ(), area, level.getAsInt(),
+                    assignmentsLeftToLog == 0 ? " (further assignments not logged)" : ""));
+        }
+    }
+}

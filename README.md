@@ -1,0 +1,57 @@
+# ValhallaMythicBridge
+
+A small Paper plugin that gives naturally spawned [MythicMobs](https://mythiccraft.io) mobs the
+same difficulty level [ValhallaMMO](https://github.com/Athlaeos/ValhallaMMO) gives vanilla mobs.
+
+ValhallaMMO ships a MythicMobs hook meant to do this, but with MythicMobs 5.12.0 and later it never
+fires for random spawns, so every MythicMobs mob stays at Lv.1. This plugin does the hook's job.
+
+## Why the built-in hook doesn't work
+
+- ValhallaMMO checks `event.getSpawnReason().equals(SpawnReason.NATURAL)`. In MythicMobs 5.11+,
+  `SpawnReason` is a class without `equals()`. From 5.12.0, random spawns create a new instance per
+  spawn, so the check never matches. The fix is to compare `getSpawnReason().getBukkitReason()`.
+- The hook then calls `MythicMobSpawnEvent.setMobLevel()`. MythicMobs 5.14 ignores that value, because
+  it applies its own level right after the event. So this plugin sets the level on the `ActiveMob` one
+  tick later. That also re-applies the mob's level scaling (health and damage).
+- ValhallaMMO's own spawn levelling skips any mob with a custom name, which every MythicMobs mob has.
+
+## What it does
+
+On every `MythicMobSpawnEvent` whose Bukkit spawn reason is `NATURAL`, and whose mob isn't in the
+`Animals` faction (the same rules as ValhallaMMO's hook):
+
+1. It reads ValhallaMMO's area difficulty level at the spawn spot, one tick later on the main thread.
+   That's the level computed from nearby survival players' Power (`regional_player_level` in
+   ValhallaMMO's `mob_stats.yml`).
+2. It rounds the level, adds `level-offset` and a random `±level-spread`, and keeps it at
+   `min-level` or above.
+3. It calls `ActiveMob.setLevel(level)`.
+
+How much a level changes a mob's health and damage is up to MythicMobs (`MobLeveling` in
+`config/config-mobs.yml`).
+
+## Config (`plugins/ValhallaMythicBridge/config.yml`)
+
+| Key | Default | Meaning |
+| :--- | :--- | :--- |
+| `level-offset` | `0` | Added to the area level |
+| `level-spread` | `0` | Random ±N per mob (ValhallaMMO uses ±5 for vanilla mobs) |
+| `min-level` | `1` | Floor |
+| `log-first-assignments` | `5` | Log the first N level assignments after startup |
+
+Changes need a restart.
+
+## Requirements
+
+Paper 26.3, MythicMobs 5.14 (free is fine), ValhallaMMO 1.10.x. ValhallaMMO is reached through
+reflection (`MonsterScalingManager.getAreaDifficultyLevel(Location, Player)`) because it isn't
+published to Maven. If an update renames that method, the plugin disables itself with a log line
+saying so.
+
+## Build
+
+```
+./gradlew build      # runs tests, jar in build/libs/
+./gradlew runServer  # local Paper 26.3 test server (add MythicMobs + ValhallaMMO to run/plugins)
+```

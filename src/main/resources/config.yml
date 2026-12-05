@@ -1,0 +1,19 @@
+# ValhallaMythicBridge
+#
+# When MythicMobs spawns a mob naturally (random spawns, Bukkit spawn reason NATURAL), the bridge
+# sets that mob's MythicMobs level to ValhallaMMO's area difficulty level at the spawn spot: the
+# level ValhallaMMO computes from nearby players' Power (see regional_player_level in
+# ValhallaMMO's mob_stats.yml). Mobs in the "Animals" faction are skipped, like ValhallaMMO's own hook.
+
+# Added to the area level before it is applied. Use a negative number for easier mobs.
+level-offset: 0
+
+# Each mob gets a random whole number between -level-spread and +level-spread added, like the
+# rand(-5,5) in ValhallaMMO's default vanilla mob level. 0 = every mob gets exactly the area level.
+level-spread: 0
+
+# Mobs never go below this level (MythicMobs levels start at 1).
+min-level: 1
+
+# Log the first few level assignments after startup, so the server log shows the bridge working.
+log-first-assignments: 5
