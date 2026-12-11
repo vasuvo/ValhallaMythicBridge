@@ -17,3 +17,24 @@ min-level: 1
 
 # Log the first few level assignments after startup, so the server log shows the bridge working.
 log-first-assignments: 5
+
+# Level tags for LevelledMobs nametags.
+# LevelledMobs only shows its own level, which ATDisc doesn't use for stats. With this on, every mob
+# that has a real level carries it as text, which LevelledMobs reads as nametag placeholders
+# (set up in plugins/LevelledMobs/externalplugins.yml):
+#   valhallamythicbridge:level      the number, e.g. 12
+#   valhallamythicbridge:level_tag  the formatted text below, e.g. &#528CFFLv.12
+# Vanilla monsters get ValhallaMMO's level; MythicMobs mobs get their MythicMobs level.
+level-tags:
+  enabled: true
+  # {color} = the colour for the level from the list below, {level} = the level
+  format: '{color}Lv.{level}'
+  # Level ranges, checked from the top; the first match wins. "100+" means 100 and up.
+  colors:
+    '0-9': '&#22E76B'     # green
+    '10-19': '&#528CFF'   # blue
+    '20-34': '&#FFCD56'   # yellow
+    '35-49': '&#FE803C'   # orange
+    '50-74': '&#F2003D'   # red
+    '75+': '&#B447FF'     # purple
+    default: '&f'

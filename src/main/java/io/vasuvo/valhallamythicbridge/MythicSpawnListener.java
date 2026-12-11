@@ -31,11 +31,13 @@ final class MythicSpawnListener implements Listener {
     private final ValhallaAreaLevel areaLevel;
     private final LevelPolicy policy;
     private final Logger log;
+    private final LevelTagger tagger; // null when level-tags are off
     private int assignmentsLeftToLog;
     private boolean lookupFailureLogged;
 
-    MythicSpawnListener(Plugin plugin, ValhallaAreaLevel areaLevel, LevelPolicy policy, int logFirst) {
+    MythicSpawnListener(Plugin plugin, ValhallaAreaLevel areaLevel, LevelPolicy policy, int logFirst, LevelTagger tagger) {
         this.plugin = plugin;
+        this.tagger = tagger;
         this.areaLevel = areaLevel;
         this.policy = policy;
         this.log = plugin.getLogger();
@@ -46,11 +48,16 @@ final class MythicSpawnListener implements Listener {
     public void onMythicMobSpawn(MythicMobSpawnEvent event) {
         SpawnReason reason = event.getSpawnReason();
         boolean natural = reason != null && reason.getBukkitReason() == CreatureSpawnEvent.SpawnReason.NATURAL;
-        if (!policy.appliesTo(natural, event.getMobType().getFaction())) return;
+        boolean levelIt = policy.appliesTo(natural, event.getMobType().getFaction());
+        if (!levelIt && tagger == null) return;
 
         ActiveMob mob = event.getMob();
         Location location = event.getLocation().clone();
-        plugin.getServer().getScheduler().runTask(plugin, () -> apply(mob, location));
+        // Every MythicMobs mob gets a level tag, levelled here or not (summoned mobs keep their own level).
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            if (levelIt) apply(mob, location);
+            if (tagger != null) tagger.tagMythic(mob);
+        });
     }
 
     private void apply(ActiveMob mob, Location location) {

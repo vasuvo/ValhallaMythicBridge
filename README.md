@@ -31,6 +31,41 @@ On every `MythicMobSpawnEvent` whose Bukkit spawn reason is `NATURAL`, and whose
 How much a level changes a mob's health and damage is up to MythicMobs (`MobLeveling` in
 `config/config-mobs.yml`).
 
+## Level tags for LevelledMobs nametags (1.1.0)
+
+On ATDisc, ValhallaMMO sets mob levels and stats, and LevelledMobs only draws the nametags. LevelledMobs
+can only show its own level, which doesn't match. Its `externalplugins.yml` placeholders can read a
+value stored on the mob, but **only string values**. ValhallaMMO stores its level as an integer
+(`valhallammo:entity_level`). So the bridge writes every mob's real level as text:
+
+| Key | Example | Meaning |
+| :--- | :--- | :--- |
+| `valhallamythicbridge:level` | `12` | The level |
+| `valhallamythicbridge:level_tag` | `&#528CFFLv.12` | `level-tags.format`, coloured by `level-tags.colors` |
+
+- **Vanilla monsters:** from ValhallaMMO's `EntityUpdateLevelEvent` (bound by reflection). It fires on
+  natural spawns, when tamed wolves re-level, and for `/val spawn`. A level below 0 removes the tags.
+- **MythicMobs mobs:** the MythicMobs level, one tick after spawn (after the bridge has levelled it).
+  Summoned mobs are tagged with the level they were summoned at.
+- **Mobs from before 1.1.0:** tagged when their chunk loads.
+
+LevelledMobs setup (`plugins/LevelledMobs/externalplugins.yml`):
+
+```yaml
+valhalla-level:
+  friendly-name: 'valhalla-level'
+  plugin-name: 'ValhallaMythicBridge'
+  key-name: 'level_tag'
+  key-type: 'PDC'
+  # Deliberately not 'string': LevelledMobs would then mark every tagged mob as a mob of an external
+  # plugin, which changes how its rules treat them. The placeholder lookup always reads a string anyway.
+  key-valuetype: 'byte'
+  requirement: 'exists'
+  placeholder-name: '%vmb-level-tag%'
+```
+
+Then use `%vmb-level-tag%` in a `nametag:` setting in `rules.yml`.
+
 ## Config (`plugins/ValhallaMythicBridge/config.yml`)
 
 | Key | Default | Meaning |
@@ -39,6 +74,9 @@ How much a level changes a mob's health and damage is up to MythicMobs (`MobLeve
 | `level-spread` | `0` | Random ±N per mob (ValhallaMMO uses ±5 for vanilla mobs) |
 | `min-level` | `1` | Floor |
 | `log-first-assignments` | `5` | Log the first N level assignments after startup |
+| `level-tags.enabled` | `true` | Write the level tags above |
+| `level-tags.format` | `{color}Lv.{level}` | Text of `level_tag` |
+| `level-tags.colors` | 6 tiers + `default` | Colour per level range (`0-9`, `75+`, `7`); first match wins |
 
 Changes need a restart.
 
@@ -47,7 +85,8 @@ Changes need a restart.
 Paper 26.3, MythicMobs 5.14 (free is fine), ValhallaMMO 1.10.x. ValhallaMMO is reached through
 reflection (`MonsterScalingManager.getAreaDifficultyLevel(Location, Player)`) because it isn't
 published to Maven. If an update renames that method, the plugin disables itself with a log line
-saying so.
+saying so. Level tags also bind `me.athlaeos.valhallammo.event.EntityUpdateLevelEvent#getLevel()`; if
+that is renamed, only the tags are turned off, with a log line.
 
 ## Build
 
