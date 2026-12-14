@@ -30,16 +30,19 @@ final class MythicSpawnListener implements Listener {
     private final Plugin plugin;
     private final ValhallaAreaLevel areaLevel;
     private final LevelPolicy policy;
+    private final NetherLevels nether; // null when Nether levels are off
     private final Logger log;
     private final LevelTagger tagger; // null when level-tags are off
     private int assignmentsLeftToLog;
     private boolean lookupFailureLogged;
 
-    MythicSpawnListener(Plugin plugin, ValhallaAreaLevel areaLevel, LevelPolicy policy, int logFirst, LevelTagger tagger) {
+    MythicSpawnListener(Plugin plugin, ValhallaAreaLevel areaLevel, LevelPolicy policy, int logFirst, LevelTagger tagger,
+                        NetherLevels nether) {
         this.plugin = plugin;
         this.tagger = tagger;
         this.areaLevel = areaLevel;
         this.policy = policy;
+        this.nether = nether;
         this.log = plugin.getLogger();
         this.assignmentsLeftToLog = Math.max(0, logFirst);
     }
@@ -64,7 +67,7 @@ final class MythicSpawnListener implements Listener {
         if (mob.isDead()) return;
         double area;
         try {
-            area = areaLevel.at(location);
+            area = nether == null ? areaLevel.at(location) : nether.areaAt(location);
         } catch (RuntimeException e) {
             // Only the first failure is logged, so a broken ValhallaMMO formula can't flood the log.
             if (!lookupFailureLogged) {

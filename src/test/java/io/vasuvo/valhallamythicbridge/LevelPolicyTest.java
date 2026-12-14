@@ -66,6 +66,25 @@ class LevelPolicyTest {
     }
 
     @Test
+    void netherAreaLevelHasAMinimum() {
+        assertEquals(25.0, LevelPolicy.netherArea(3.6, 20, 5));
+        assertEquals(25.0, LevelPolicy.netherArea(20.0, 20, 5));
+        assertEquals(41.0, LevelPolicy.netherArea(36.0, 20, 5));
+        assertEquals(25.0, LevelPolicy.netherArea(Double.NaN, 20, 5));
+        assertEquals(3.6, LevelPolicy.netherArea(3.6, 0, 0));
+    }
+
+    @Test
+    void netherLevelKeepsTheRandomPart() {
+        // Area 12 with -5 and +5 rolled: 7 and 17. The area counts as 20, so 15 and 25, plus the bonus.
+        assertEquals(20, LevelPolicy.netherLevel(7, 12.0, 20, 5));
+        assertEquals(30, LevelPolicy.netherLevel(17, 12.0, 20, 5));
+        assertEquals(37, LevelPolicy.netherLevel(32, 30.0, 20, 5)); // area above the minimum: only the bonus
+        assertEquals(25, LevelPolicy.netherLevel(0, Double.NaN, 20, 5));
+        assertEquals(27, LevelPolicy.netherLevel(6, 3.6, 20, 5)); // 3.6 counts as 4 in ValhallaMMO
+    }
+
+    @Test
     void negativeSpreadIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> new LevelPolicy(0, -1, 1));
     }

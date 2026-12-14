@@ -15,6 +15,17 @@ level-spread: 0
 # Mobs never go below this level (MythicMobs levels start at 1).
 min-level: 1
 
+# In the Nether only, for vanilla and MythicMobs mobs.
+nether:
+  # The area level there never counts as lower than this, however weak the players are. The usual random part and the
+  # bonus below come on top, so with 20 and 5 the weakest mobs are level 20 (20 - 5 + 5). 0 = no minimum.
+  base-level: 20
+  # Added to the level every mob gets there, on top of the settings above. 0 = same as elsewhere.
+  level-bonus: 5
+  # ValhallaMMO gives no level to mobs that were placed with a structure or summoned by a datapack.
+  # With this on they get one as soon as a survival player is within 64 blocks, and keep it.
+  level-structure-mobs: true
+
 # Log the first few level assignments after startup, so the server log shows the bridge working.
 log-first-assignments: 5
 

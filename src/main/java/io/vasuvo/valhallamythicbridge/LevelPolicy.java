@@ -27,6 +27,20 @@ public record LevelPolicy(int offset, int spread, int minLevel) {
     }
 
     /**
+     * The area level in the Nether: never below {@code base}, then {@code bonus} on top.
+     * With no survival player nearby ValhallaMMO's area level is 0/0, which counts as 0 here.
+     */
+    static double netherArea(double areaLevel, int base, int bonus) {
+        return Math.max(Double.isFinite(areaLevel) ? areaLevel : 0, base) + bonus;
+    }
+
+    /** Moves a level that ValhallaMMO based on {@code areaLevel} to the Nether's area level, keeping its random part. */
+    static int netherLevel(int level, double areaLevel, int base, int bonus) {
+        // Both rounded like ValhallaMMO does it; Math.round turns 0/0 into 0.
+        return level + (int) (Math.round(netherArea(areaLevel, base, bonus)) - Math.round(areaLevel));
+    }
+
+    /**
      * The level for a mob, or empty if the area level isn't a usable number.
      *
      * @param areaLevel ValhallaMMO's area difficulty level at the spawn spot

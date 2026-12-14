@@ -66,6 +66,16 @@ valhalla-level:
 
 Then use `%vmb-level-tag%` in a `nametag:` setting in `rules.yml`.
 
+## Nether levels (1.2.0)
+
+- The area level in the Nether is never below `nether.base-level`, so weak players don't find weak mobs there. With the defaults the
+  weakest mobs are level 20: base 20, up to 5 less by chance, plus the bonus.
+- Vanilla mobs and natural MythicMobs spawns in the Nether get `nether.level-bonus` levels on top of the normal level.
+- ValhallaMMO gives no level to mobs that were placed with a structure or summoned by a datapack or command. In the Nether they get one
+  once a survival player is within 64 blocks, based on the players there at that moment, and keep it. They stay at the share of
+  health they had. Skipped: mobs with a custom name, custom MythicMobs mobs, and kinds ValhallaMMO doesn't level (animals).
+- `/val spawn` gives exactly the level you ask for.
+
 ## Config (`plugins/ValhallaMythicBridge/config.yml`)
 
 | Key | Default | Meaning |
@@ -74,6 +84,9 @@ Then use `%vmb-level-tag%` in a `nametag:` setting in `rules.yml`.
 | `level-spread` | `0` | Random ±N per mob (ValhallaMMO uses ±5 for vanilla mobs) |
 | `min-level` | `1` | Floor |
 | `log-first-assignments` | `5` | Log the first N level assignments after startup |
+| `nether.base-level` | `20` | The lowest area level in the Nether; `0` = no minimum |
+| `nether.level-bonus` | `5` | Levels added in the Nether |
+| `nether.level-structure-mobs` | `true` | Level structure and summoned mobs in the Nether |
 | `level-tags.enabled` | `true` | Write the level tags above |
 | `level-tags.format` | `{color}Lv.{level}` | Text of `level_tag` |
 | `level-tags.colors` | 6 tiers + `default` | Colour per level range (`0-9`, `75+`, `7`); first match wins |
@@ -86,7 +99,7 @@ Paper 26.3, MythicMobs 5.14 (free is fine), ValhallaMMO 1.10.x. ValhallaMMO is r
 reflection (`MonsterScalingManager.getAreaDifficultyLevel(Location, Player)`) because it isn't
 published to Maven. If an update renames that method, the plugin disables itself with a log line
 saying so. Level tags also bind `me.athlaeos.valhallammo.event.EntityUpdateLevelEvent#getLevel()`; if
-that is renamed, only the tags are turned off, with a log line.
+that is renamed, only the tags are turned off, with a log line. The same goes for the Nether levels and what `NetherLevels` binds.
 
 ## Build
 

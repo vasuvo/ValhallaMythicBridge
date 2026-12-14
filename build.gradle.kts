@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "io.vasuvo"
-version = "1.1.0"
+version = "1.2.0"
 
 // Only has to run on ATDisc (Paper 26.3), so it compiles against that API directly.
 val paperApiVersion = "26.3.build.231-stable"
