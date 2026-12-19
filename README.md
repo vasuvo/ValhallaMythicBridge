@@ -22,7 +22,7 @@ On every `MythicMobSpawnEvent` whose Bukkit spawn reason is `NATURAL`, and whose
 `Animals` faction (the same rules as ValhallaMMO's hook):
 
 1. It reads ValhallaMMO's area difficulty level at the spawn spot, one tick later on the main thread.
-   That's the level computed from nearby survival players' Power (`regional_player_level` in
+   That's the level computed from nearby Survival and Creative players' Power (`regional_player_level` in
    ValhallaMMO's `mob_stats.yml`).
 2. It rounds the level, adds `level-offset` and a random `±level-spread`, and keeps it at
    `min-level` or above.
@@ -72,7 +72,7 @@ Then use `%vmb-level-tag%` in a `nametag:` setting in `rules.yml`.
   weakest mobs are level 20: base 20, up to 5 less by chance, plus the bonus.
 - Vanilla mobs and natural MythicMobs spawns in the Nether get `nether.level-bonus` levels on top of the normal level.
 - ValhallaMMO gives no level to mobs that were placed with a structure or summoned by a datapack or command. In the Nether they get one
-  once a survival player is within 64 blocks, based on the players there at that moment, and keep it. They stay at the share of
+  once a Survival or Creative player is within 64 blocks, based on the players there at that moment, and keep it. They stay at the share of
   health they had. Skipped: mobs with a custom name, custom MythicMobs mobs, and kinds ValhallaMMO doesn't level (animals).
 - `/val spawn` gives exactly the level you ask for.
 

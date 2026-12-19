@@ -23,7 +23,7 @@ everything this plugin reaches into is still there. How it works: `plugins/MODIF
 
 ## C3: Higher levels in the Nether, also for structure mobs
 
-- **What:** In the Nether the area level never counts as lower than 20 (`nether.base-level`), and every mob gets 5 levels more (`nether.level-bonus`). Mobs that were placed with a structure or summoned by a datapack get a level when a survival player comes within 64 blocks; ValhallaMMO gives them none. Other dimensions and `/val spawn` are unchanged.
+- **What:** In the Nether the area level never counts as lower than 20 (`nether.base-level`), and every mob gets 5 levels more (`nether.level-bonus`). Mobs that were placed with a structure or summoned by a datapack get a level when a Survival or Creative player comes within 64 blocks (Creative since 1.2.1, user 2026-12-19, to match ValhallaMMO C80); ValhallaMMO gives them none. Other dimensions and `/val spawn` are unchanged.
 - **Why:** The user wants Nether mobs a few levels higher than normal, and never weak ones, to keep low-level players out. Mobs without a level are the weakest of all.
 - **Since:** 1.2.0
 - **Status:** active

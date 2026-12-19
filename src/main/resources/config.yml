@@ -23,7 +23,7 @@ nether:
   # Added to the level every mob gets there, on top of the settings above. 0 = same as elsewhere.
   level-bonus: 5
   # ValhallaMMO gives no level to mobs that were placed with a structure or summoned by a datapack.
-  # With this on they get one as soon as a survival player is within 64 blocks, and keep it.
+  # With this on they get one as soon as a Survival or Creative player is within 64 blocks, and keep it.
   level-structure-mobs: true
 
 # Log the first few level assignments after startup, so the server log shows the bridge working.

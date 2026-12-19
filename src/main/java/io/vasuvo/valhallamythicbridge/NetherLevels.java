@@ -121,7 +121,7 @@ final class NetherLevels implements Listener {
         for (Iterator<Mob> it = waiting.iterator(); it.hasNext();) {
             Mob mob = it.next();
             if (mob.isValid() && needsLevel(mob) && !isCustomMythicMob(mob)) {
-                if (!survivalPlayerNear(mob)) continue;
+                if (!playerNear(mob)) continue;
                 call(() -> level(mob));
             }
             it.remove(); // gone, or done; it comes back through the event if its chunk loads again
@@ -134,9 +134,11 @@ final class NetherLevels implements Listener {
         return mythic != null && !mythic.getType().getInternalName().equalsIgnoreCase(mob.getType().name());
     }
 
-    private static boolean survivalPlayerNear(Mob mob) {
+    /** A Survival or Creative player, the same ones ValhallaMMO's area level counts (its C80). */
+    private static boolean playerNear(Mob mob) {
         for (Player player : mob.getWorld().getPlayers()) {
-            if (player.getGameMode() == GameMode.SURVIVAL
+            GameMode mode = player.getGameMode();
+            if ((mode == GameMode.SURVIVAL || mode == GameMode.CREATIVE)
                     && player.getLocation().distanceSquared(mob.getLocation()) <= RANGE * RANGE) return true;
         }
         return false;

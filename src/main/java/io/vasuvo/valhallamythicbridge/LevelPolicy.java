@@ -28,7 +28,7 @@ public record LevelPolicy(int offset, int spread, int minLevel) {
 
     /**
      * The area level in the Nether: never below {@code base}, then {@code bonus} on top.
-     * With no survival player nearby ValhallaMMO's area level is 0/0, which counts as 0 here.
+     * With no survival or creative player nearby ValhallaMMO's area level is 0/0, which counts as 0 here.
      */
     static double netherArea(double areaLevel, int base, int bonus) {
         return Math.max(Double.isFinite(areaLevel) ? areaLevel : 0, base) + bonus;
