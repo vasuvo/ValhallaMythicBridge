@@ -1,16 +1,18 @@
 # ValhallaMythicBridge
 #
 # When MythicMobs spawns a mob naturally (random spawns, Bukkit spawn reason NATURAL), the bridge
-# sets that mob's MythicMobs level to ValhallaMMO's area difficulty level at the spawn spot: the
-# level ValhallaMMO computes from nearby players' Power (see regional_player_level in
-# ValhallaMMO's mob_stats.yml). Mobs in the "Animals" faction are skipped, like ValhallaMMO's own hook.
+# gives that mob ValhallaMMO's area difficulty level at the spawn spot: the level ValhallaMMO computes
+# from nearby players' Power (see regional_player_level in ValhallaMMO's mob_stats.yml). The level is
+# set through ValhallaMMO, so the mob also gets ValhallaMMO's mob_stats.yml stats (with the ATDisc build
+# of ValhallaMMO), and MythicMobs' own ScalingEquations should be flat (V) so nothing scales twice.
+# Mobs in the "Animals" faction are skipped, like ValhallaMMO's own hook.
 
 # Added to the area level before it is applied. Use a negative number for easier mobs.
 level-offset: 0
 
 # Each mob gets a random whole number between -level-spread and +level-spread added, like the
 # rand(-5,5) in ValhallaMMO's default vanilla mob level. 0 = every mob gets exactly the area level.
-level-spread: 0
+level-spread: 5
 
 # Mobs never go below this level (MythicMobs levels start at 1).
 min-level: 1
@@ -18,10 +20,10 @@ min-level: 1
 # In the Nether only, for vanilla and MythicMobs mobs.
 nether:
   # The area level there never counts as lower than this, however weak the players are. The usual random part and the
-  # bonus below come on top, so with 20 and 5 the weakest mobs are level 20 (20 - 5 + 5). 0 = no minimum.
+  # bonus below come on top, so with 20 and 8 the weakest mobs are level 23 (20 - 5 + 8). 0 = no minimum.
   base-level: 20
   # Added to the level every mob gets there, on top of the settings above. 0 = same as elsewhere.
-  level-bonus: 5
+  level-bonus: 8
   # ValhallaMMO gives no level to mobs that were placed with a structure or summoned by a datapack.
   # With this on they get one as soon as a Survival or Creative player is within 64 blocks, and keep it.
   level-structure-mobs: true

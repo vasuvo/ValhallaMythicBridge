@@ -29,6 +29,14 @@ everything this plugin reaches into is still there. How it works: `plugins/MODIF
 - **Status:** active
 - **When updating:** Needs `getNewLevel`, `setLevel`, `uncache` and `EntityUpdateLevelEvent.setLevel`. If one is renamed, only this part turns off, with a log line.
 
+## C4: MythicMobs mobs levelled through ValhallaMMO
+
+- **What:** A natural MythicMobs spawn gets its level through ValhallaMMO's `MonsterScalingManager.setLevel` as well as `ActiveMob.setLevel`, and its health is filled up. With ValhallaMMO's C81 it then gets the same `mob_stats.yml` stats as a vanilla mob of its type and level. `level-spread` defaults to 5 (as vanilla mobs) and `nether.level-bonus` to 8.
+- **Why:** User, 2026-12-19: players reported that custom mobs don't scale like vanilla ones. MythicMobs' own scaling gave them x4 health and damage at level 30 (vanilla: x1.7 and x1.4) and none of ValhallaMMO's other stats. The Nether bonus went up because MythicMobs' distance scaling, which also raised Nether mobs, was turned off.
+- **Since:** 1.3.0
+- **Status:** active
+- **When updating:** Needs `setLevel` and `AccumulativeStatManager.uncache`. If one is renamed, mobs get only a MythicMobs level, with a log line. MythicMobs' `ScalingEquations` must stay `V`.
+
 ## Updates from the author
 
 | Date | Author's version | Our version | Notes |

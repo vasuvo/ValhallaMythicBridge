@@ -18,7 +18,7 @@ public final class ValhallaMythicBridgePlugin extends JavaPlugin {
         try {
             policy = new LevelPolicy(
                     config.getInt("level-offset", 0),
-                    config.getInt("level-spread", 0),
+                    config.getInt("level-spread", 5),
                     config.getInt("min-level", 1));
         } catch (IllegalArgumentException e) {
             getLogger().severe("Bad config.yml: " + e.getMessage() + ". Disabling.");
@@ -61,7 +61,7 @@ public final class ValhallaMythicBridgePlugin extends JavaPlugin {
 
         NetherLevels nether = null;
         int netherBase = config.getInt("nether.base-level", 20);
-        int netherBonus = config.getInt("nether.level-bonus", 5);
+        int netherBonus = config.getInt("nether.level-bonus", 8);
         boolean structureMobs = config.getBoolean("nether.level-structure-mobs", true);
         try {
             nether = new NetherLevels(this, areaLevel, netherBase, netherBonus, valhalla.getClass().getClassLoader());
@@ -72,13 +72,21 @@ public final class ValhallaMythicBridgePlugin extends JavaPlugin {
             nether = null;
         }
 
+        ValhallaMobLevel valhallaLevel = null;
+        try {
+            valhallaLevel = new ValhallaMobLevel(valhalla.getClass().getClassLoader());
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            getLogger().severe("Could not hook " + NetherLevels.MANAGER + "#setLevel in ValhallaMMO " + valhalla.getPluginMeta().getVersion()
+                    + " (" + e + "). Was it renamed in an update? MythicMobs mobs get only a MythicMobs level, without ValhallaMMO's stats.");
+        }
+
         getServer().getPluginManager().registerEvents(
-                new MythicSpawnListener(this, areaLevel, policy, config.getInt("log-first-assignments", 5), tagger, nether), this);
+                new MythicSpawnListener(this, areaLevel, policy, config.getInt("log-first-assignments", 5), tagger, nether, valhallaLevel), this);
 
         Plugin mythic = getServer().getPluginManager().getPlugin("MythicMobs");
         getLogger().info(String.format(
-                "Levelling natural MythicMobs spawns to ValhallaMMO area level (offset %d, spread %d, min %d). MythicMobs %s, ValhallaMMO %s.",
-                policy.offset(), policy.spread(), policy.minLevel(),
+                "Levelling natural MythicMobs spawns to ValhallaMMO area level (offset %d, spread %d, min %d)%s. MythicMobs %s, ValhallaMMO %s.",
+                policy.offset(), policy.spread(), policy.minLevel(), valhallaLevel != null ? " through ValhallaMMO, with its mob stats" : "",
                 mythic.getPluginMeta().getVersion(), valhalla.getPluginMeta().getVersion()));
         if (nether != null) getLogger().info(String.format("Nether: area level at least %d, mobs get %+d levels; structure mobs there are %s.",
                 netherBase, netherBonus, structureMobs ? "levelled when a player comes near" : "left alone"));

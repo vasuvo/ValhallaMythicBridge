@@ -26,10 +26,19 @@ On every `MythicMobSpawnEvent` whose Bukkit spawn reason is `NATURAL`, and whose
    ValhallaMMO's `mob_stats.yml`).
 2. It rounds the level, adds `level-offset` and a random `±level-spread`, and keeps it at
    `min-level` or above.
-3. It calls `ActiveMob.setLevel(level)`.
+3. It calls `ActiveMob.setLevel(level)`, then (since 1.3.0) ValhallaMMO's `MonsterScalingManager.setLevel`, and fills the
+   mob's health up.
 
-How much a level changes a mob's health and damage is up to MythicMobs (`MobLeveling` in
-`config/config-mobs.yml`).
+## Same stats as vanilla mobs (1.3.0)
+
+The level is also set through ValhallaMMO, so a MythicMobs mob gets the `mob_stats.yml` stats of its entity type at that
+level: health and damage multipliers, armor, armor penetration, crits, resistances, XP and loot bonus. ValhallaMMO gives
+those to MythicMobs mobs only in the ATDisc build (its C81); the author's build gives them only their `VAL-` stats.
+
+MythicMobs' own `MobLeveling.ScalingEquations` in `config/config-mobs.yml` must then be flat (`Health: V`, `Damage: V`), or
+health and damage scale twice. The MythicMobs level is still set, for nametags and skills.
+
+If `setLevel` can't be found in ValhallaMMO, the bridge logs it and only sets the MythicMobs level, as before 1.3.0.
 
 ## Level tags for LevelledMobs nametags (1.1.0)
 
@@ -81,11 +90,11 @@ Then use `%vmb-level-tag%` in a `nametag:` setting in `rules.yml`.
 | Key | Default | Meaning |
 | :--- | :--- | :--- |
 | `level-offset` | `0` | Added to the area level |
-| `level-spread` | `0` | Random ±N per mob (ValhallaMMO uses ±5 for vanilla mobs) |
+| `level-spread` | `5` | Random ±N per mob, like ValhallaMMO's ±5 for vanilla mobs (default 0 before 1.3.0) |
 | `min-level` | `1` | Floor |
 | `log-first-assignments` | `5` | Log the first N level assignments after startup |
 | `nether.base-level` | `20` | The lowest area level in the Nether; `0` = no minimum |
-| `nether.level-bonus` | `5` | Levels added in the Nether |
+| `nether.level-bonus` | `8` | Levels added in the Nether (5 before 1.3.0) |
 | `nether.level-structure-mobs` | `true` | Level structure and summoned mobs in the Nether |
 | `level-tags.enabled` | `true` | Write the level tags above |
 | `level-tags.format` | `{color}Lv.{level}` | Text of `level_tag` |
